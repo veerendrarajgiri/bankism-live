@@ -149,27 +149,128 @@ _BASE_CSS = """
   overflow-x: hidden !important;
 }
 
-/* Translucent App Header Bar */
-header[data-testid="stHeader"] {
-  background: var(--bg-header) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border-bottom: 1px solid var(--border-subtle) !important;
+/* ---------------------------------------------------------------------------
+   HIDE STREAMLIT CHROME / RIGHT TOOLBAR CLUTTER (KEEP SIDEBAR TOGGLE!)
+   --------------------------------------------------------------------------- */
+[data-testid="stToolbarActions"],
+[data-testid="stHeaderActionElements"],
+[data-testid="stAppDeployButton"],
+.stAppDeployButton,
+[data-testid="stMainMenu"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+#MainMenu,
+footer {
+  display: none !important;
+  visibility: hidden !important;
 }
 
-header[data-testid="stHeader"] button,
+header[data-testid="stHeader"],
+[data-testid="stAppHeader"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  height: 3.5rem !important;
+  pointer-events: none !important;
+}
+
+header[data-testid="stHeader"] [data-testid="stToolbar"],
+header[data-testid="stHeader"] [data-testid="stAppToolbar"] {
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+/* Proper, always-available Expand Sidebar ("Menu") button */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"],
 [data-testid="stSidebarCollapsedControl"] button {
+  pointer-events: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 44px !important;
+  height: 38px !important;
+  padding: 0 13px 0 9px !important;
+  gap: 6px !important;
   color: var(--text-main) !important;
-  border-radius: 8px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55) !important;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
 }
 
-/* Main Container */
-.block-container {
-  padding-top: 1.25rem !important;
+[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover {
+  background: var(--bg-card-hover) !important;
+  border-color: var(--accent) !important;
+  transform: translateY(-1px);
+}
+
+[data-testid="stExpandSidebarButton"]::after,
+[data-testid="stSidebarCollapsedControl"] button::after {
+  content: "Menu";
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--text-main);
+}
+
+/* Always-visible Collapse Sidebar ("<<") button inside sidebar */
+[data-testid="stSidebarCollapseButton"] {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: inline-flex !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button {
+  color: var(--text-muted) !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 8px !important;
+  opacity: 1 !important;
+  transition: all 0.15s ease !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button:hover {
+  color: var(--text-main) !important;
+  border-color: var(--border-strong) !important;
+  background: var(--bg-card-hover) !important;
+}
+
+/* Main Container — smoothly centers when sidebar closes */
+section[data-testid="stMain"] {
+  transition: margin 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.block-container,
+[data-testid="stMainBlockContainer"] {
+  padding-top: 3.4rem !important;
   padding-bottom: 3rem !important;
   padding-left: 2rem !important;
   padding-right: 2rem !important;
-  max-width: 1320px !important;
+  max-width: 1180px !important;
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  transition: max-width 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding 0.25s ease !important;
+}
+
+@media (min-width: 769px) {
+  [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="true"]) .block-container,
+  [data-testid="stAppViewContainer"]:has(section[data-testid="stSidebar"][aria-expanded="true"]) [data-testid="stMainBlockContainer"] {
+    padding-top: 1.65rem !important;
+  }
+}
+
+[data-testid="stBottomBlockContainer"] {
+  max-width: 1180px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 
 /* ---------------------------------------------------------------------------
@@ -178,29 +279,50 @@ header[data-testid="stHeader"] button,
 section[data-testid="stSidebar"] {
   background: var(--bg-sidebar) !important;
   border-right: 1px solid var(--border-subtle) !important;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+section[data-testid="stSidebar"][aria-expanded="false"] {
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  border-right: none !important;
+  overflow: hidden !important;
 }
 
 @media (min-width: 769px) {
-  section[data-testid="stSidebar"] {
-    width: 296px !important;
-    min-width: 280px !important;
-    max-width: 304px !important;
+  section[data-testid="stSidebar"][aria-expanded="true"] {
+    width: 288px !important;
+    min-width: 276px !important;
+    max-width: 296px !important;
   }
 }
 
 section[data-testid="stSidebar"] > div:first-child {
-  padding-top: 1rem !important;
-  padding-left: 0.9rem !important;
-  padding-right: 0.9rem !important;
+  padding-top: 0.75rem !important;
+  padding-left: 0.85rem !important;
+  padding-right: 0.85rem !important;
+  padding-bottom: 1.25rem !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+  min-height: 2rem !important;
+}
+
+section[data-testid="stSidebar"] hr {
+  margin: 0.65rem 0 !important;
+  border-color: var(--border-subtle) !important;
 }
 
 .bk-sidebar-brand {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.55rem 0.65rem;
-  margin-bottom: 0.9rem;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  margin-bottom: 0.75rem;
   border-radius: var(--radius-md);
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -209,85 +331,89 @@ section[data-testid="stSidebar"] > div:first-child {
 .bk-brand-left {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   min-width: 0;
 }
 
 .bk-brand-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
-  font-size: 1.05rem;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 
 .bk-brand-name {
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 800;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   color: var(--text-main);
   line-height: 1.15;
 }
 
 .bk-brand-sub {
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-dim);
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 .bk-nav-section-label {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-dim);
-  padding: 0 0.4rem;
-  margin: 0.2rem 0 0.45rem 0;
+  padding: 0 0.35rem;
+  margin: 0 0 0.35rem 0;
 }
 
-/* Hide raw radio dot cleanly while keeping keyboard & label click functional */
-section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"] {
-  gap: 0.3rem !important;
+/* Keep collapsed radio widget label hidden in Streamlit 1.40 - 1.65+ */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] > label[data-testid="stWidgetLabel"] {
+  display: none !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label > div:first-child {
-  position: absolute !important;
-  opacity: 0 !important;
-  width: 0 !important;
-  height: 0 !important;
-  margin: 0 !important;
-  pointer-events: none !important;
-  overflow: hidden !important;
+section[data-testid="stSidebar"] div[data-testid="stRadio"] div[role="radiogroup"],
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] {
+  gap: 0.25rem !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label {
+/* Hide radio circle in both React Aria (stRadioOption > div > div:first-child) and BaseWeb */
+section[data-testid="stSidebar"] [data-testid="stRadioOption"] > div:has([data-testid="stMarkdownContainer"]) > div:first-child,
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label:not(:has([data-testid="stRadioOption"])) > div:first-child:not(:has([data-testid="stMarkdownContainer"])) {
+  display: none !important;
+}
+
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"] {
   position: relative !important;
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
-  min-height: 44px !important;
-  padding: 10px 14px !important;
+  min-height: 40px !important;
+  padding: 8px 12px !important;
   margin: 0 !important;
   border-radius: 10px !important;
   cursor: pointer !important;
   border: 1px solid transparent !important;
   background: transparent !important;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label,
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label p,
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label span,
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label div[data-testid="stMarkdownContainer"] p {
-  font-size: 0.92rem !important;
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label,
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label p,
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label span,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"] p,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"] span {
+  font-size: 0.89rem !important;
   font-weight: 550 !important;
   letter-spacing: 0.01em !important;
   line-height: 1.3 !important;
@@ -295,37 +421,44 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label div[data-testi
   margin: 0 !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label:hover {
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label:hover,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover {
   background: var(--accent-soft) !important;
   border-color: var(--border-subtle) !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label:hover p,
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label:hover span {
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label:hover p,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover p {
   color: var(--text-main) !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:checked),
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="true"] {
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label:has(input:checked),
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label[data-checked="true"],
+section[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:checked),
+section[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] {
   background: var(--nav-active-bg) !important;
   border: 1px solid var(--accent-border) !important;
   box-shadow: var(--accent-glow) !important;
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:checked)::before,
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="true"]::before {
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label:has(input:checked)::before,
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label[data-checked="true"]::before,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:checked)::before,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"]::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 8px;
-  bottom: 8px;
+  top: 7px;
+  bottom: 7px;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background: var(--nav-active-bar);
 }
 
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:checked) p,
-section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="true"] p {
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label:has(input:checked) p,
+section[data-testid="stSidebar"] div[data-testid="stRadioGroup"] label[data-checked="true"] p,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:checked) p,
+section[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p {
   color: var(--text-main) !important;
   font-weight: 700 !important;
 }
@@ -335,8 +468,8 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
   background: linear-gradient(180deg, var(--bg-card-hover) 0%, var(--bg-card) 100%);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 13px 14px;
-  margin: 0.75rem 0;
+  padding: 11px 13px;
+  margin: 0.65rem 0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -348,29 +481,29 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
 }
 
 .bk-vault-holder {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--text-main);
 }
 
 .bk-vault-acct {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--text-dim);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .bk-vault-metrics {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
+  gap: 0.55rem;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
   border-top: 1px solid var(--border-subtle);
 }
 
 .bk-vault-m-label {
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-dim);
@@ -379,7 +512,7 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
 
 .bk-vault-m-val {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
@@ -389,25 +522,25 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
 .bk-engine-pills {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.65rem 0.75rem;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
   background: var(--bg-card-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  margin: 0.6rem 0;
+  margin: 0.5rem 0;
 }
 
 .bk-engine-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
 }
 
 .bk-engine-val {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--text-main);
 }
@@ -427,7 +560,7 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
 }
 
 .bk-title {
-  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  font-size: clamp(1.3rem, 2.3vw, 1.8rem);
   font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--text-main);
@@ -440,7 +573,7 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
 
 .bk-sub {
   color: var(--text-dim);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -458,7 +591,7 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.35rem 0.8rem;
+  padding: 0.34rem 0.82rem;
   border-radius: 999px;
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -476,10 +609,10 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   background: var(--bg-card);
-  padding: 0.35rem 0.8rem;
+  padding: 0.34rem 0.8rem;
   border-radius: 999px;
   font-weight: 700;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -489,11 +622,11 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
   border: 1px solid var(--border-subtle);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius-sm);
-  padding: 0.6rem 0.95rem;
+  padding: 0.58rem 0.95rem;
   color: var(--text-muted);
   font-size: 0.8rem;
   line-height: 1.45;
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.1rem;
 }
 
 .bk-banner b {
@@ -501,7 +634,7 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
 }
 
 /* ---------------------------------------------------------------------------
-   BENTO KPI GRID & CARDS
+   BENTO KPI GRID, EMPTY STATES & CARDS
    --------------------------------------------------------------------------- */
 .bk-kpi-grid {
   display: grid;
@@ -557,6 +690,32 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
 .acc-red { border-top: 2px solid var(--top-red) !important; }
 .acc-slate { border-top: 2px solid var(--top-slate) !important; }
 
+.bk-empty-card {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.bk-empty-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.bk-empty-steps {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.bk-empty-steps b {
+  color: var(--text-main);
+}
+
 /* ---------------------------------------------------------------------------
    SECTION HEADERS, STATUS PILLS & BADGES
    --------------------------------------------------------------------------- */
@@ -580,6 +739,23 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
   font-size: 0.84rem;
   color: var(--text-muted);
   margin-top: 2px;
+}
+
+.bk-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.bk-hint-pill b {
+  color: var(--text-main);
 }
 
 .status-pill {
@@ -633,7 +809,7 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-right: 0.35rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
 }
 
 .b-emerald { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
@@ -823,12 +999,14 @@ input, textarea {
 }
 
 /* Horizontal Radios Outside Sidebar -> Segmented Pill Tabs */
-section[data-testid="stMain"] div[data-testid="stRadio"] div[role="radiogroup"] {
+section[data-testid="stMain"] div[data-testid="stRadio"] div[role="radiogroup"],
+section[data-testid="stMain"] div[data-testid="stRadioGroup"] {
   gap: 0.5rem !important;
   flex-wrap: wrap !important;
 }
 
-section[data-testid="stMain"] div[data-testid="stRadio"] label {
+section[data-testid="stMain"] div[data-testid="stRadioGroup"] label,
+section[data-testid="stMain"] [data-testid="stRadioOption"] {
   background: var(--bg-card) !important;
   border: 1px solid var(--border-subtle) !important;
   border-radius: 999px !important;
@@ -839,20 +1017,24 @@ section[data-testid="stMain"] div[data-testid="stRadio"] label {
   transition: all 0.15s ease !important;
 }
 
-section[data-testid="stMain"] div[data-testid="stRadio"] label p {
+section[data-testid="stMain"] div[data-testid="stRadioGroup"] label p,
+section[data-testid="stMain"] [data-testid="stRadioOption"] p {
   color: var(--text-muted) !important;
   font-size: 0.86rem !important;
   font-weight: 600 !important;
+  margin: 0 !important;
 }
 
-section[data-testid="stMain"] div[data-testid="stRadio"] label:has(input:checked),
-section[data-testid="stMain"] div[data-testid="stRadio"] label[data-checked="true"] {
+section[data-testid="stMain"] div[data-testid="stRadioGroup"] label:has(input:checked),
+section[data-testid="stMain"] div[data-testid="stRadioGroup"] label[data-checked="true"],
+section[data-testid="stMain"] [data-testid="stRadioOption"]:has(input:checked),
+section[data-testid="stMain"] [data-testid="stRadioOption"][data-selected="true"] {
   background: var(--accent-soft) !important;
   border-color: var(--accent-border) !important;
 }
 
-section[data-testid="stMain"] div[data-testid="stRadio"] label:has(input:checked) p,
-section[data-testid="stMain"] div[data-testid="stRadio"] label[data-checked="true"] p {
+section[data-testid="stMain"] div[data-testid="stRadioGroup"] label:has(input:checked) p,
+section[data-testid="stMain"] [data-testid="stRadioOption"]:has(input:checked) p {
   color: var(--text-main) !important;
 }
 
@@ -861,13 +1043,13 @@ details {
   border: 1px solid var(--border-subtle) !important;
   border-radius: var(--radius-md) !important;
   background-color: var(--bg-card-subtle) !important;
-  margin-bottom: 0.55rem !important;
+  margin-bottom: 0.5rem !important;
 }
 
 summary {
   color: var(--text-secondary) !important;
   font-weight: 600 !important;
-  font-size: 0.88rem !important;
+  font-size: 0.86rem !important;
 }
 
 summary:hover {
@@ -877,9 +1059,10 @@ summary:hover {
 /* DataFrames */
 [data-testid="stDataFrame"] {
   width: 100% !important;
+  max-width: 100% !important;
   border: 1px solid var(--border-subtle) !important;
   border-radius: var(--radius-md) !important;
-  overflow: hidden !important;
+  overflow-x: auto !important;
 }
 
 /* Chat Messages & Chat Input */
@@ -917,28 +1100,24 @@ div[data-testid="stChatInput"] > div {
 }
 
 @media (max-width: 768px) {
-  .block-container {
-    padding-top: 0.75rem !important;
+  .block-container,
+  [data-testid="stMainBlockContainer"] {
+    padding-top: 3.6rem !important;
     padding-bottom: 2.5rem !important;
     padding-left: 0.85rem !important;
     padding-right: 0.85rem !important;
   }
 
-  section[data-testid="stSidebar"] {
+  section[data-testid="stSidebar"][aria-expanded="true"] {
     width: min(85vw, 310px) !important;
     max-width: 85vw !important;
     min-width: 0 !important;
-    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.82) !important;
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.85) !important;
   }
 
   section[data-testid="stSidebar"][aria-expanded="false"] {
     width: 0 !important;
     min-width: 0 !important;
-  }
-
-  header[data-testid="stHeader"] button {
-    border: 1px solid var(--border-subtle) !important;
-    background: var(--bg-card) !important;
   }
 
   .bk-topbar {
@@ -953,7 +1132,7 @@ div[data-testid="stChatInput"] > div {
   }
 
   .bk-sub {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
   }
 
   .bk-card {

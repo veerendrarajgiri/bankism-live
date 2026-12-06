@@ -355,7 +355,7 @@ def page_dashboard():
     grid_html = "".join(card_html(lbl, val, acc, hint) for lbl, val, acc, hint in kpis)
     st.markdown(f'<div class="bk-kpi-grid">{grid_html}</div>', unsafe_allow_html=True)
 
-    left, right = st.columns([1.1, 0.9])
+    left, right = st.columns([1, 1])
     with left:
         st.subheader("Recent Security Activity Feed")
         events = list(reversed(ss.audit.events))[:10]
@@ -379,13 +379,29 @@ def page_dashboard():
                     unsafe_allow_html=True,
                 )
         else:
-            st.info("No security activity recorded yet. Inbound requests will populate this telemetry feed in real time.")
+            st.markdown(
+                f'<div class="bk-empty-card">'
+                f'  <div class="bk-empty-title">Quick Start — Try the Live Security Firewall</div>'
+                f'  <ol class="bk-empty-steps">'
+                f'    <li>Open <b>🛡️ AI Analyzer</b> in the left menu and click any normal or attack prompt.</li>'
+                f'    <li>Open <b>💸 Transfer Money</b> to test the Safety Gate (Demo PIN: <code>{esc(config.DEMO_PIN)}</code>).</li>'
+                f'    <li>Watch real-time firewall verdicts and audit telemetry appear here automatically.</li>'
+                f'  </ol>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
 
     with right:
         st.subheader("Simulated Ledger Activity")
         recent_txns = account.recent(6)
         if recent_txns:
-            st.dataframe(txn_rows(recent_txns), hide_index=True)
+            preview_rows = [
+                {"Date": t.timestamp.strftime("%d %b %H:%M"), "Counterparty": t.contact_name,
+                 "Amount": ("-" if t.direction == "SENT" else "+") + format_inr(t.amount),
+                 "Memo": t.memo, "Source": t.source}
+                for t in recent_txns
+            ]
+            st.dataframe(preview_rows, hide_index=True)
             st.caption("“SEEDED DEMO” rows are baseline example history; “SESSION” rows represent transfers executed in this session.")
         else:
             st.info("No transaction records found.")
@@ -452,16 +468,17 @@ def process_prompt(prompt: str):
 def page_chat():
     ss, account = st.session_state, st.session_state.account
     st.markdown(
-        '<div class="bk-section-head">'
-        '  <div>'
-        '    <div class="bk-section-title">AI Security Analyzer</div>'
-        '    <div class="bk-section-sub">Every message is screened by the deterministic firewall before touching account state</div>'
-        '  </div>'
-        '</div>',
+        f'<div class="bk-section-head">'
+        f'  <div>'
+        f'    <div class="bk-section-title">AI Security Analyzer</div>'
+        f'    <div class="bk-section-sub">Every message is screened by the deterministic firewall before touching account state</div>'
+        f'  </div>'
+        f'  <div><span class="bk-hint-pill">Demo PIN: <b>{esc(config.DEMO_PIN)}</b> · Limit: <b>{esc(format_inr(account.limit))}</b></span></div>'
+        f'</div>',
         unsafe_allow_html=True,
     )
     show_notice()
-    with st.expander("Try these examples (normal requests and attacks)"):
+    with st.expander("Try these examples (normal requests and attacks)", expanded=(len(ss.chat) <= 1)):
         cols = st.columns(3)
         for i, ex in enumerate(EXAMPLES):
             if cols[i % 3].button(ex, key=f"ex_{i}"):
@@ -561,7 +578,7 @@ def sidebar():
             f'    <div class="bk-brand-icon">🛡️</div>'
             f'    <div>'
             f'      <div class="bk-brand-name">{esc(config.APP_NAME)}</div>'
-            f'      <div class="bk-brand-sub">{esc(config.APP_SUBTITLE)}</div>'
+            f'      <div class="bk-brand-sub">AI Security Firewall</div>'
             f'    </div>'
             f'  </div>'
             f'  {badge("DEMO", "muted")}'
